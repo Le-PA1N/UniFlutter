@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:laba06/widgets/reset_password_screen.dart';
 import 'signup_screen.dart';
+import 'package:dio/dio.dart';
 
 
 class SignInScreen extends StatefulWidget {
@@ -119,17 +120,40 @@ class _SignInScreenState extends State<SignInScreen>{
                                 backgroundColor: Colors.teal,
                                 foregroundColor: Colors.white
                             ),
-                            onPressed: () => {
+                            onPressed: () async {
                               if (_formKey.currentState!.validate()){
-                                showDialog(
-                                    context: context,
-                                    builder: (BuildContext ctx){
-                                      return const AlertDialog(
-                                        title: Text("Message"),
-                                        content: Text("Need to implement"),
-                                      );
-                                    }
-                                )
+                                try {
+                                  final response = await Dio().post(
+                                    'https://laba13-lepain.requestcatcher.com/login',
+                                    data: {
+                                      'email': _emailController.text,
+                                      'password': _passwordController.text,
+                                    },
+                                  );
+                                  if (context.mounted) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext ctx) {
+                                        return AlertDialog(
+                                          title: const Text("Success"),
+                                          content: Text("Статус відповіді: ${response.statusCode}"),
+                                        );
+                                      },
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext ctx) {
+                                        return AlertDialog(
+                                          title: const Text("Error"),
+                                          content: Text("Помилка відправки: $e"),
+                                        );
+                                      },
+                                    );
+                                  }
+                                }
                               }
                             },
                             child: const Text("Login"),

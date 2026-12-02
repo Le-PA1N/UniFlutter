@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -70,21 +71,44 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>{
                     children: [
                       Expanded(
                         child: FilledButton(
-                          onPressed: () => {
-                            if (_formKey.currentState!.validate()){
-                              showDialog(
-                                  context: context,
-                                  builder: (BuildContext ctx){
-                                    return const AlertDialog(
-                                      title: Text("Message"),
-                                      content: Text("Need to implement"),
-                                    );
-                                  }
-                              )
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              try {
+                                final response = await Dio().post(
+                                  'https://laba13-lepain.requestcatcher.com/reset',
+                                  data: {
+                                    'email': _emailController.text,
+                                  },
+                                );
+
+                                if (context.mounted) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext ctx) {
+                                      return const AlertDialog(
+                                        title: Text("Успіх"),
+                                        content: Text("Запит на скидання пароля надіслано!"),
+                                      );
+                                    },
+                                  );
+                                }
+                              } catch (e) {
+                                if (context.mounted) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext ctx) {
+                                      return AlertDialog(
+                                        title: const Text("Помилка"),
+                                        content: Text("Не вдалося надіслати: $e"),
+                                      );
+                                    },
+                                  );
+                                }
+                              }
                             }
                           },
-                          child: Text("Reset password"),
-                        ),
+                          child: const Text("Reset password"),
+                        )
                       )
                     ],
                   ),

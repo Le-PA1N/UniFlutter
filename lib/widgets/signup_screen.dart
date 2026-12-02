@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -11,6 +12,7 @@ class _SignUpScreenState extends State<SignUpScreen>{
 
   final _formKey = GlobalKey<FormState>();
 
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -106,21 +108,46 @@ class _SignUpScreenState extends State<SignUpScreen>{
                       //SIGN UP
                       Expanded(
                         child: FilledButton(
-                          onPressed: () => {
-                            if(_formKey.currentState!.validate()){
-                              showDialog(
-                                  context: context,
-                                  builder: (BuildContext ctx){
-                                    return const AlertDialog(
-                                      title: Text("Message"),
-                                      content: Text("Need to implement"),
-                                    );
-                                  }
-                              )
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              try {
+                                final response = await Dio().post(
+                                  'https://laba13-lepain.requestcatcher.com/signup',
+                                  data: {
+                                    'name': _nameController.text,
+                                    'email': _emailController.text,
+                                    'password': _passwordController.text,
+                                  },
+                                );
+
+                                if (context.mounted) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext ctx) {
+                                      return const AlertDialog(
+                                        title: Text("Успіх"),
+                                        content: Text("Дані реєстрації успішно надіслані!"),
+                                      );
+                                    },
+                                  );
+                                }
+                              } catch (e) {
+                                if (context.mounted) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext ctx) {
+                                      return AlertDialog(
+                                        title: const Text("Помилка"),
+                                        content: Text("Не вдалося надіслати: $e"),
+                                      );
+                                    },
+                                  );
+                                }
+                              }
                             }
                           },
-                          child: Text("Sign Up"),
-                        ),
+                          child: const Text("Sign Up"),
+                        )
                       )
                     ],
                   ),
