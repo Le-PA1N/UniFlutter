@@ -13,7 +13,28 @@ class App extends StatelessWidget{
     return MaterialApp(
       title: 'Title',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.cyan),
+        colorScheme: .fromSeed(seedColor: Colors.cyan, ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            side: BorderSide(
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(8))
+            )
+          )
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(8)),
+            ),
+            minimumSize: Size.fromHeight(50),
+            backgroundColor: Colors.indigoAccent
+          )
+        ),
+        inputDecorationTheme: InputDecorationThemeData(
+          border: OutlineInputBorder(),
+        )
       ),
       home: const SignInScreen(),
     );

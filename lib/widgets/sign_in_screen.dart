@@ -3,119 +3,165 @@ import 'package:laba06/widgets/reset_password_screen.dart';
 import 'signup_screen.dart';
 
 
-class SignInScreen extends StatelessWidget{
+class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen>{
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Center(
-              child: Image.asset("assets/fast.png")
-            ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 16.0,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          labelText: "Email",
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          labelText: "Password",
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-                Row(
-                  children: [
-                    //SIGN UP
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ButtonStyle(
-                          shape: WidgetStateProperty.all(
-                            RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(0),
-                            )
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: <Widget>[
+              Center(
+                  child: Column(
+                    children: [
+                      Image.asset("assets/fast.png")
+                    ],
+                  )
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 16.0,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: InputDecoration(
+                            labelText: "Email",
                           ),
-                          side: WidgetStateProperty.all(
-                            BorderSide(width: 1, color: Colors.black38)
-                          )
-                        ),
-                        onPressed: () => {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const SignUpScreen()
-                            )
-                          )
-                        },
-                        child: Text("Sign Up"),
-                      ),
-                    )
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  spacing: 20,
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: () => {
-                            showDialog(
-                                context: context,
-                                builder: (BuildContext ctx){
-                                  return const AlertDialog(
-                                    title: Text("Message"),
-                                    content: Text("Need to implement"),
-                                  );
-                                }
-                            )
+                          validator: (value) {
+                            if(value == null){
+                              return "Email";
+                            }
+                            if (!value.contains("@") || !value.contains(".")){
+                              return "Неправильний формат";
+                            }
+                            return null;
                           },
-                          child: const Text("Login"),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: SizedBox(
-                        height: 48,
-                        child: ElevatedButton(
-                            onPressed: () => {
-                              Navigator.push(
+                      )
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _passwordController,
+                          decoration: InputDecoration(
+                            labelText: "Password",
+                          ),
+                          validator: (value) {
+                            if (value == null){
+                              return "Password";
+                            }
+                            if (value.length < 6){
+                              return "Пароль замалий: <6";
+                            }
+                            return null;
+                          },
+                        ),
+                      )
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      //SIGN UP
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => {
+                            Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const ResetPasswordScreen()
+                                    builder: (context) => const SignUpScreen()
                                 )
-                              )
+                            )
+                          },
+                          child: Text("Sign Up"),
+                        ),
+                      )
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    spacing: 20,
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.teal,
+                                foregroundColor: Colors.white
+                            ),
+                            onPressed: () => {
+                              if (_formKey.currentState!.validate()){
+                                showDialog(
+                                    context: context,
+                                    builder: (BuildContext ctx){
+                                      return const AlertDialog(
+                                        title: Text("Message"),
+                                        content: Text("Need to implement"),
+                                      );
+                                    }
+                                )
+                              }
                             },
-                            child: const Text("Reset Password")),
+                            child: const Text("Login"),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                )
-              ],
-            )
-          ],
-        ),
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.redAccent,
+                                  foregroundColor: Colors.white
+                              ),
+                              onPressed: () => {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => const ResetPasswordScreen()
+                                    )
+                                )
+                              },
+                              child: const Text("Reset Password")),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              )
+            ],
+          ),
+        )
       ),
     );
   }
