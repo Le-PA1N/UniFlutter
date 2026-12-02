@@ -80,8 +80,8 @@ class _SignInScreenState extends State<SignInScreen>{
                             if (value == null){
                               return "Password";
                             }
-                            if (value.length < 6){
-                              return "Пароль замалий: <6";
+                            if (value.length < 7){
+                              return "Пароль замалий: <7";
                             }
                             return null;
                           },
